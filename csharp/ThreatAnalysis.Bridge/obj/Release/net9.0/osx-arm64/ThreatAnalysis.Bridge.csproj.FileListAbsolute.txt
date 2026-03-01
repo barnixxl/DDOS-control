@@ -1,0 +1,17 @@
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.deps.json
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.dll
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.pdb
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Contracts.dll
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Core.dll
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Contracts.pdb
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/osx-arm64/ThreatAnalysis.Core.pdb
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.csproj.AssemblyReference.cache
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.GeneratedMSBuildEditorConfig.editorconfig
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.AssemblyInfoInputs.cache
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.AssemblyInfo.cs
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.csproj.CoreCompileInputs.cache
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAn.32CDC302.Up2Date
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.dll
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/refint/ThreatAnalysis.Bridge.dll
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ThreatAnalysis.Bridge.pdb
+/Users/misa/Desktop/ddoscontrol/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/osx-arm64/ref/ThreatAnalysis.Bridge.dll

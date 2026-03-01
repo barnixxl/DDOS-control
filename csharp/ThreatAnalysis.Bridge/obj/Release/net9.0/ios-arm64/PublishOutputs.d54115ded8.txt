@@ -1,0 +1,3 @@
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/publish/ThreatAnalysis.Bridge.dylib
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/publish/ThreatAnalysis.Contracts.pdb
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/publish/ThreatAnalysis.Core.pdb

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "vL4vv3bAFQ4=",
+  "success": true,
+  "projectFilePath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
+  "expectedPackageFiles": [
+    "/Users/misa/.nuget/packages/microsoft.net.illink.tasks/9.0.8/microsoft.net.illink.tasks.9.0.8.nupkg.sha512"
+  ],
+  "logs": []
+}

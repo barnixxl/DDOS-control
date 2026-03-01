@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <_IsNativeAOTSupported>true</_IsNativeAOTSupported>
+  </PropertyGroup>
+</Project>

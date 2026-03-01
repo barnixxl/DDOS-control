@@ -1,0 +1,626 @@
+========================================
+ОБЗОР ПРИЛОЖЕНИЯ DDOCCONTROL (iOS) НА РУССКОМ
+========================================
+
+Это приложение — лёгкий клиент для мониторинга доступности веб‑ресурсов
+и поверхностного анализа возможных сетевых угроз (латентность, недоступность,
+подозрение на DDoS), построенный на связке:
+
+- SwiftUI (iOS, интерфейс и пользовательская логика);
+- .NET 9 + Native AOT (C#, ядро анализа и бизнес‑логика);
+- нативная библиотека (dylib), собранная из C#‑кода и подключённая к проекту Xcode.
+
+Приложение демонстрирует:
+- как собрать C#‑библиотеку в нативный .dylib под iOS (ios-arm64);
+- как экспортировать C‑совместимые функции из C# через UnmanagedCallersOnly;
+- как вызывать эти функции из Swift без dlopen/dlsym, напрямую через @_silgen_name;
+- как обмениваться данными между C# и Swift через JSON и DTO‑модели;
+- как строить простой движок классификации угроз и рекомендаций.
+
+
+ЧАСТЬ 1. ОБЩАЯ АРХИТЕКТУРА
+--------------------------
+
+1.1. Структура репозитория
+--------------------------
+
+Корневые папки:
+
+- ddoccontrol/ — проект iOS на SwiftUI.
+  - ddoccontrolApp.swift — точка входа SwiftUI‑приложения.
+  - ContentView.swift — корневой TabView с основными вкладками.
+  - Bridge/ — Swift‑обёртка над C#‑библиотекой:
+    - CBridge.swift — декларации внешних C‑функций и JSON‑разбор.
+    - ThreatDataService.swift — сервис для получения списка угроз.
+  - Models/ — модели данных для Swift:
+    - ThreatEvent.swift — событие угрозы.
+    - WebsiteStatus.swift — состояние веб‑сайта.
+  - ViewModels/ — модели представления:
+    - MonitorViewModel.swift — логика экрана мониторинга сайта.
+  - Views/ — SwiftUI‑представления:
+    - MonitorView.swift — экран проверки конкретного сайта.
+    - ThreatRow.swift — строка списка угроз.
+
+- csharp/ — решение .NET с ядром анализа:
+  - ThreatAnalysis.sln — solution.
+  - ThreatAnalysis.Contracts/ — DTO‑модели (общий контракт между C# и Swift):
+    - ThreatEventDto.cs
+    - WebsiteStatusDto.cs
+  - ThreatAnalysis.Core/ — бизнес‑логика:
+    - ThreatService.cs
+    - WebsiteMonitorService.cs
+    - ThreatEventStore.cs
+  - ThreatAnalysis.Bridge/ — «мост» между C#‑ядром и Swift:
+    - NativeBridge.cs — экспортируемые функции.
+    - SourceGenerationContext.cs — настройка System.Text.Json source‑генерации.
+    - ThreatAnalysis.Bridge.csproj — проект Native AOT библиотеки.
+
+На выходе из C#‑сборки получается нативная библиотека:
+
+- csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/publish/ThreatAnalysis.Bridge.dylib
+
+Этот файл копируется в:
+
+- ddoccontrol/ThreatAnalysis.Bridge.dylib
+
+и линкуется Xcode‑проектом как обычная динамическая библиотека.
+
+
+1.2. Поток данных
+-----------------
+
+1) Пользователь вводит адрес сайта в приложении (экран «Мониторинг сайтов»).
+2) Swift вызывает C#‑функцию check_website через CBridge:
+   - CBridge.monitorWebsite(url: String) → WebsiteStatus?.
+3) C#‑код делает реальный HTTP‑запрос, измеряет время отклика, определяет:
+   - доступен ли сайт (IsUp),
+   - время ответа (ResponseTimeMs),
+   - сообщение статуса (StatusMessage),
+   - уровень угрозы (ThreatScore),
+   - текст рекомендации (Recommendation).
+4) C# сериализует WebsiteStatusDto в JSON и возвращает в Swift как указатель
+   на C‑строку (UTF‑8).
+5) Swift:
+   - превращает C‑строку в String,
+   - декодирует JSON в модель WebsiteStatus,
+   - показывает результат пользователю.
+6) Параллельно C#‑код, на основе результатов проверки сайта, добавляет
+   запись о потенциальной угрозе в ThreatEventStore (in‑memory хранилище).
+7) На вкладке «Аналитика безопасности» Swift запрашивает C#‑функцию
+   get_latest_threat_events и отображает список последних ThreatEvent.
+
+
+ЧАСТЬ 2. КЛЮЧЕВЫЕ ТЕХНОЛОГИИ
+-----------------------------
+
+2.1. .NET 9 и Native AOT для iOS
+--------------------------------
+
+Проект ThreatAnalysis.Bridge.csproj на C# настроен как Native AOT библиотека
+для iOS‑устройств:
+
+- TargetFramework = net9.0
+- RuntimeIdentifier = ios-arm64
+- PublishAot = true
+- PublishAotUsingRuntimePack = true
+
+Это значит:
+
+- C#‑код компилируется в нативный машинный код (без JIT);
+- результат — .dylib, которую можно линковать в Xcode;
+- в рантайме iOS не требуется полноценный .NET‑рантайм; он «вшит» в библиотеку.
+
+2.2. UnmanagedCallersOnly и экспорт C‑функций
+--------------------------------------------
+
+В NativeBridge.cs методы помечены атрибутом:
+
+- [UnmanagedCallersOnly(EntryPoint = "имя_функции")]
+
+Это заставляет компилятор:
+
+- сгенерировать экспортируемый C‑совместимый символ;
+- использовать соглашение вызова, совместимое с C;
+- запретить использование обычных managed‑фич внутри подписи (например, ref/out
+  ссылочных типов).
+
+В этом проекте экспортируются:
+
+- ping — тестовая функция;
+- check_website — анализ конкретного URL;
+- get_latest_threat_events — выдаёт список последних ThreatEvent;
+- free_native_string — освобождает память, выделенную под строку JSON.
+
+2.3. SwiftUI и @_silgen_name
+----------------------------
+
+На стороне Swift используется приём:
+
+- @_silgen_name("имя_символа") static func ...
+
+Это даёт Swift прямую привязку к C‑функции по её символу в бинарнике, без явного
+dlopen/dlsym. В CBridge.swift объявлено:
+
+- get_latest_threat_events(Int32) -> UnsafeMutablePointer<CChar>?
+- check_website(UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>?
+- free_native_string(UnsafeMutablePointer<CChar>?)
+
+Дальше Swift:
+
+- вызывает C‑функции как обычные статические методы;
+- получает указатель на C‑строку;
+- превращает её в String(cString: ...);
+- вызывает free_native_string для освобождения.
+
+
+ЧАСТЬ 3. МОДЕЛИ ДАННЫХ И JSON
+-----------------------------
+
+3.1. DTO в C# (ThreatAnalysis.Contracts)
+----------------------------------------
+
+ThreatEventDto:
+
+- Id: Guid — уникальный идентификатор события.
+- Timestamp: DateTime — момент фиксации события.
+- SourceIp: string — логический источник (в нашей демо‑версии это URL).
+- DestinationIp: string — логическое назначение (например, "device").
+- ThreatType: string — тип угрозы (например, "Подозрение на DDoS").
+- Severity: string — уровень серьёзности ("High", "Medium", "Low").
+- Description: string — человекочитаемое описание.
+
+WebsiteStatusDto:
+
+- Url: string — проверяемый адрес.
+- IsUp: bool — сайт отвечает или нет.
+- ResponseTimeMs: long — время отклика в миллисекундах.
+- LastChecked: DateTime — время последней проверки.
+- StatusMessage: string — текст статуса HTTP/ошибки.
+- ThreatScore: double — уровень угрозы 0.0–1.0.
+- Recommendation: string — текст рекомендации по действиям.
+
+3.2. Генерация JSON в C#
+------------------------
+
+Используется System.Text.Json с source‑генерацией:
+
+- SourceGenerationContext.cs содержит атрибуты [JsonSerializable(...)].
+- JsonSerializer.Serialize(..., SourceGenerationContext.Default.X) сериализует
+  объекты в JSON с PascalCase‑ключами (Id, Url, ResponseTimeMs и т.п.).
+
+3.3. Swift‑модели и CodingKeys
+------------------------------
+
+ThreatEvent.swift:
+
+- Свойства: id, timestamp, sourceIp, destinationIp, threatType, severity, description.
+- CodingKeys сопоставляют поля с PascalCase из C#:
+  - id <-> "Id", timestamp <-> "Timestamp" и т.д.
+
+WebsiteStatus.swift:
+
+- Свойства: url, isUp, responseTimeMs, lastChecked, statusMessage,
+  threatScore, recommendation.
+- CodingKeys: Url, IsUp, ResponseTimeMs, LastChecked, StatusMessage,
+  ThreatScore, Recommendation.
+- statusColor: вычисляемое свойство, превращающее threatScore в цветовую метку.
+
+3.4. Даты и форматы
+-------------------
+
+Серилизация DateTime в System.Text.Json даёт строки вида:
+
+- "2026-02-10T22:10:38.750182+03:00"
+
+Для разбора на Swift используется ISO8601DateFormatter с опциями:
+
+- .withInternetDateTime
+- .withFractionalSeconds
+
+А также запасной формат без миллисекунд. Это реализовано в CBridge.swift
+через custom dateDecodingStrategy JSONDecoder‑а.
+
+
+ЧАСТЬ 4. ЛОГИКА МОНИТОРИНГА В C#
+-------------------------------
+
+4.1. WebsiteMonitorService — проверка сайтов
+-------------------------------------------
+
+Класс реализует интерфейс IWebsiteMonitorService и отвечает за:
+
+- выполнение HTTP‑запросов к заданному URL;
+- измерение времени отклика;
+- определение доступности;
+- классификацию угроз по задержке;
+- формирование рекомендации;
+- запись инцидентов в ThreatEventStore.
+
+Ключевые шаги:
+
+1) Инициализация WebsiteStatusDto с Url и LastChecked = DateTime.Now.
+2) Запуск Stopwatch для замера времени.
+3) Выполнение _httpClient.GetAsync(url).
+4) Остановка таймера, заполнение:
+   - IsUp = response.IsSuccessStatusCode,
+   - ResponseTimeMs = sw.ElapsedMilliseconds,
+   - StatusMessage = response.ReasonPhrase ?? "OK".
+5) Вызов ClassifyThreat(status) — движок классификации угроз.
+6) В случае исключения:
+   - IsUp = false,
+   - ThreatScore = 1.0,
+   - Recommendation — подробный текст о недоступности,
+   - создаётся ThreatEventDto («Недоступность хоста») и записывается в ThreatEventStore.
+
+4.2. ClassifyThreat — классификация задержки
+-------------------------------------------
+
+Правила:
+
+- Если сайт недоступен (IsUp == false) — классификация уже выполнена в catch.
+- Если ResponseTimeMs >= 8000:
+  - ThreatScore = 0.9;
+  - Recommendation: сильная задержка, возможен DDoS, рекомендуется анализ трафика,
+    включение WAF/rate limiting и блокировка диапазонов IP;
+  - создаётся ThreatEventDto с ThreatType = "Подозрение на DDoS", Severity = "High".
+
+- Если ResponseTimeMs >= 3000:
+  - ThreatScore = 0.6;
+  - Recommendation: повышенная задержка, проверить метрики файрвола/CDN;
+  - ThreatEventDto: ThreatType = "Медленный отклик", Severity = "Medium".
+
+- Если ResponseTimeMs >= 1500:
+  - ThreatScore = 0.3;
+  - Recommendation: небольшой рост задержки, наблюдать;
+  - ThreatEventDto: ThreatType = "Пик задержки", Severity = "Low".
+
+- Иначе:
+  - ThreatScore = 0.0;
+  - Recommendation: «Аномалий не обнаружено».
+
+4.3. ThreatEventStore — архив событий
+------------------------------------
+
+Это простое in‑memory‑хранилище:
+
+- хранит List<ThreatEventDto>;
+- потокобезопасен за счёт lock;
+- ограничивает объём до MaxEvents = 1000 (старые записи удаляются);
+- предоставляет GetLatest(count) для извлечения последних N событий.
+
+4.4. ThreatService — доступ к инцидентам
+----------------------------------------
+
+ThreatService реализует IThreatService и просто делегирует:
+
+- GetLatestEvents(count) → ThreatEventStore.GetLatest(count).
+
+Этот сервис используется NativeBridge для получения списка событий, который
+потом возвращается в Swift через get_latest_threat_events.
+
+
+ЧАСТЬ 5. МОДУЛЬ МОСТА (BRIDGE) В C#
+-----------------------------------
+
+5.1. NativeBridge — экспортируемые функции
+-----------------------------------------
+
+Класс NativeBridge:
+
+- хранит экземпляры:
+  - IThreatService _threatService = new ThreatService();
+  - IWebsiteMonitorService _monitorService = new WebsiteMonitorService();
+
+Экспортируемые методы:
+
+- Ping():
+  - EntryPoint = "ping";
+  - возвращает строку "pong" как C‑строку.
+
+- CheckWebsite(byte* urlPtr):
+  - EntryPoint = "check_website";
+  - читает URL из указателя (Marshal.PtrToStringAnsi);
+  - вызывает _monitorService.CheckWebsiteAsync(url).GetAwaiter().GetResult();
+  - сериализует WebsiteStatusDto в JSON;
+  - выделяет память под UTF‑8‑строку и возвращает указатель.
+
+- GetLatestThreatEvents(int count):
+  - EntryPoint = "get_latest_threat_events";
+  - вызывает _threatService.GetLatestEvents(count);
+  - сериализует IEnumerable<ThreatEventDto> в JSON;
+  - возвращает C‑строку.
+
+- FreeNativeString(byte* ptr):
+  - EntryPoint = "free_native_string";
+  - освобождает память Marshal.FreeHGlobal.
+
+5.2. StringToHGlobalAnsi — управление памятью
+--------------------------------------------
+
+Метод:
+
+- считает размер строки в байтах;
+- выделяет unmanaged‑память (Marshal.AllocHGlobal(size + 1));
+- копирует UTF‑8‑байты;
+- добавляет нулевой байт терминатора;
+- возвращает byte*.
+
+Важно:
+
+- Каждая строка, возвращённая в Swift, должна быть позже освобождена
+  вызовом free_native_string.
+
+
+ЧАСТЬ 6. SWIFT‑ОБЁРТКА (CBRIDGE)
+--------------------------------
+
+6.1. Привязка к экспортируемым функциям
+--------------------------------------
+
+В CBridge.swift:
+
+- @_silgen_name("get_latest_threat_events")
+  private static func get_latest_threat_events(_ count: Int32) -> UnsafeMutablePointer<CChar>?
+
+- @_silgen_name("check_website")
+  private static func check_website(_ urlPtr: UnsafePointer<CChar>) -> UnsafeMutablePointer<CChar>?
+
+- @_silgen_name("free_native_string")
+  private static func free_native_string(_ ptr: UnsafeMutablePointer<CChar>?)
+
+Это статические функции enum‑а CThreatBridge.
+
+6.2. Обёртка над get_latest_threat_events
+-----------------------------------------
+
+Метод fetchLatestThreatEvents(count: Int32) -> [ThreatEvent]?:
+
+- вызывает get_latest_threat_events(count);
+- если указатель nil — пишет лог и возвращает nil;
+- создаёт String(cString: jsonCString);
+- вызывает free_native_string для освобождения памяти;
+- настраивает JSONDecoder:
+  - custom dateDecodingStrategy с ISO8601DateFormatter
+    (с миллисекундами + смещение);
+- пытается декодировать [ThreatEvent];
+- в случае ошибки логирует текст ошибки и сырой JSON.
+
+6.3. Обёртка над check_website
+------------------------------
+
+Метод monitorWebsite(url: String) -> WebsiteStatus?:
+
+- формирует C‑строку из Swift‑String;
+- вызывает check_website(urlCString);
+- оборачивает указатель в String(cString: ...);
+- освобождает память через free_native_string;
+- настраивает JSONDecoder с той же стратегией даты;
+- декодирует WebsiteStatus;
+- логирует ошибки/сырой JSON при неудаче.
+
+
+ЧАСТЬ 7. SWIFTUI И ПРЕДСТАВЛЕНИЯ
+--------------------------------
+
+7.1. ddoccontrolApp
+-------------------
+
+Точка входа приложения:
+
+- @main struct ddoccontrolApp: App
+- WindowGroup содержит ContentView().
+
+7.2. ContentView — три вкладки
+------------------------------
+
+TabView с тремя вкладками:
+
+- «Мониторинг ресурсов» — MonitorView.
+- «Избранные хосты» — FavoritesListView.
+- «Аналитика безопасности» — DashboardSummaryView.
+
+7.3. MonitorView — мониторинг одного сайта
+-----------------------------------------
+
+Основные элементы:
+
+- TextField с плейсхолдером «Введите адрес сайта (например, google.com)».
+- Кнопка с иконкой «лупа» — запускает checkWebsite() у MonitorViewModel.
+- При isLoading == true показывается ProgressView «Анализ ответа сервера…».
+- При наличии WebsiteStatus:
+  - отображается StatusCard со сводкой:
+    - URL,
+    - время последней проверки,
+    - бейдж «ОНЛАЙН»/«ОФФЛАЙН»,
+    - время отклика,
+    - уровень угрозы в процентах,
+    - текст рекомендации.
+  - кнопка «Добавить в избранное» / «Удалить из избранного».
+- Блок «Быстрые ссылки» с кнопками популярных сайтов (google.com, github.com, apple.com).
+
+Логика:
+
+- MonitorViewModel.checkWebsite():
+  - нормализует URL (добавляет https:// при необходимости);
+  - вызывает CThreatBridge.monitorWebsite(url:);
+  - обновляет currentStatus и isLoading на главном потоке.
+
+7.4. StatusCard — карточка состояния
+-----------------------------------
+
+Показывает:
+
+- адрес сайта;
+- время последней проверки;
+- бейдж статуса:
+  - зелёный «ОНЛАЙН», если сайт отвечает;
+  - красный «ОФФЛАЙН», если нет;
+- строка «Отклик: N мс»;
+- строка «Уровень угрозы: XX%»;
+- текст рекомендации recommendation, если он не пустой.
+
+7.5. FavoritesListView — избранные хосты
+----------------------------------------
+
+- хранит список URL в UserDefaults по ключу "FavoriteWebsites";
+- показывает List с хостами:
+  - при нажатии запускается анализ этого сайта через MonitorViewModel;
+- заголовок навигации «Избранные сайты».
+
+7.6. DashboardSummaryView — аналитика
+------------------------------------
+
+- использует ThreatDataService, который:
+  - периодически вызывает CThreatBridge.fetchLatestThreatEvents(count: 10);
+  - обновляет массив events.
+
+Интерфейс:
+
+- NavigationView + List.
+- Section «Недавняя активность»:
+  - если events пуст — «Угроз не обнаружено»;
+  - иначе ForEach по ThreatRow.
+- Toolbar‑кнопка с иконкой обновления вызывает ручной refresh().
+
+7.7. ThreatRow — строка списка угроз
+------------------------------------
+
+Отображает ThreatEvent:
+
+- цветной кружок (цвет зависит от Severity: High/Medium/...);
+- threatType (например, «Подозрение на DDoS»);
+- краткое описание (Description);
+- время Timestamp (только время, style: .time).
+
+
+ЧАСТЬ 8. ПОВЕДЕНИЕ ДЛЯ ПОЛЬЗОВАТЕЛЯ
+-----------------------------------
+
+8.1. Что видит пользователь
+---------------------------
+
+- На вкладке «Мониторинг ресурсов»:
+  - поле для ввода домена/URL;
+  - индикатор загрузки во время проверки;
+  - карточка с текущим состоянием сайта:
+    - ONLINE/OFFLINE в виде «ОНЛАЙН»/«ОФФЛАЙН»;
+    - время отклика в миллисекундах;
+    - цветовая оценка уровня угрозы;
+    - текст рекомендации, как реагировать.
+
+- На вкладке «Избранные хосты»:
+  - список сохранённых сайтов с подсказкой «Нажмите, чтобы выполнить анализ».
+
+- На вкладке «Аналитика безопасности»:
+  - таблица последних инцидентов:
+    - тип угрозы (например, «Подозрение на DDoS»);
+    - краткое описание («Повышенное время отклика ...»);
+    - время события;
+  - при пустом списке — сообщение «Угроз не обнаружено».
+
+8.2. Как приложение принимает решения
+-------------------------------------
+
+- Если сайт не отвечает либо возникает ошибка сети:
+  - считается, что это серьёзная проблема доступности;
+  - ThreatScore = 1.0 (100%);
+  - пользователь получает рекомендацию проверить DNS, SSL, файрвол,
+    эскалировать инцидент;
+  - создаётся событие «Недоступность хоста».
+
+- Если сайт отвечает, но медленно:
+  - при > 8 секунд — сильное подозрение на DDoS или перегрузку;
+  - при 3–8 секунд — повышенная задержка, требуется наблюдение;
+  - при 1.5–3 секунд — лёгкий пик задержки.
+
+Во всех случаях пользователь видит в карточке:
+
+- процент угрозы;
+- конкретный текст рекомендации;
+- может оценивать историю этих событий на вкладке «Аналитика безопасности».
+
+
+ЧАСТЬ 9. КУДА МОЖНО РАСШИРЯТЬ ПРОЕКТ
+------------------------------------
+
+9.1. Сбор сетевых данных (сканирование портов, DDoS)
+---------------------------------------------------
+
+В полном варианте (по исходному ТЗ) ThreatAnalysis.Collectors может:
+
+- использовать библиотеки SharpPcap или raw‑сокеты для чтения пакетов;
+- анализировать порт‑сканирование (множественные SYN на разные порты);
+- считать интенсивность трафика по IP/сети (детектор DDoS).
+
+Результаты могут попадать в ThreatEventStore аналогично WebsiteMonitorService.
+
+9.2. Интеграция с SIEM
+----------------------
+
+Возможные схемы:
+
+- REST‑интеграция:
+  - DTO ThreatEventDto сериализуется и отправляется в SIEM (Elastic, Splunk)
+    через REST API;
+  - можно использовать HttpClient и отдельный SIEMIntegratorService.
+
+- Syslog‑интеграция:
+  - формирование Syslog‑сообщений по RFC5424;
+  - отправка на UDP/TCP‑endpoint SIEM.
+
+Для документации:
+
+- можно описать единый JSON‑формат события:
+  - eventId, timestamp, sourceIp, destinationIp, threatType, severity, description;
+  - дополнительный блок context (например, ResponseTimeMs, Url).
+
+9.3. Карта атак в реальном времени
+----------------------------------
+
+На основе ThreatEventDto:
+
+- добавить поля GeoIP (широта/долгота) в DTO;
+- на Swift‑стороне использовать MapKit:
+  - добавить аннотации по координатам источников атак;
+  - использовать MKPolyline для отображения «траекторий» от источника к цели;
+  - покрасить линии в зависимости от Severity.
+
+9.4. Генерация отчётов и архив
+------------------------------
+
+В C#‑части:
+
+- хранить события в базе (SQLite/PostgreSQL) через EF Core;
+- поверх этого сделать отчётный сервис:
+  - группировка по типу угрозы, по хостам, по времени;
+  - генерация PDF/HTML (через QuestPDF и подобные библиотеки);
+  - экспорт отчётов по запросу из Swift через новые методы NativeBridge.
+
+На Swift‑стороне:
+
+- добавить экран со списком отчётов;
+- использовать PDFKit для просмотра PDF внутри приложения.
+
+
+ЧАСТЬ 10. ИТОГ
+--------------
+
+Это приложение показывает полный цикл:
+
+- проектирование DTO и core‑логики на C# (.NET 9, Native AOT);
+- упаковка ядра в нативную библиотеку для iOS;
+- C‑совместимый API через UnmanagedCallersOnly;
+- вызов C#‑кода из Swift через @_silgen_name;
+- безопасный обмен JSON‑данными;
+- построение UI на SwiftUI с понятными показателями и рекомендациями.
+
+На этой основе можно последовательно добавлять:
+
+- сбор реальных сетевых данных;
+- интеграцию с SIEM;
+- карту атак;
+- отчётность и долгосрочные тренды.
+
+Таким образом, проект служит отличной базой для дипломной работы
+или демонстрации навыков full‑stack‑разработки в экосистеме Apple + .NET.
+

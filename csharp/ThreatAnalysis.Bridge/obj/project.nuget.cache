@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "NIRSaJQuJ+0=",
+  "success": true,
+  "projectFilePath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/ThreatAnalysis.Bridge.csproj",
+  "expectedPackageFiles": [
+    "/Users/misa/.nuget/packages/microsoft.dotnet.ilcompiler/9.0.8/microsoft.dotnet.ilcompiler.9.0.8.nupkg.sha512",
+    "/Users/misa/.nuget/packages/microsoft.net.illink.tasks/9.0.8/microsoft.net.illink.tasks.9.0.8.nupkg.sha512",
+    "/Users/misa/.nuget/packages/system.text.json/9.0.0/system.text.json.9.0.0.nupkg.sha512",
+    "/Users/misa/.nuget/packages/runtime.osx-x64.microsoft.dotnet.ilcompiler/9.0.8/runtime.osx-x64.microsoft.dotnet.ilcompiler.9.0.8.nupkg.sha512"
+  ],
+  "logs": []
+}
