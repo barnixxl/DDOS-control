@@ -1,8 +1,13 @@
 obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.dll
 -o:obj/Release/net9.0/ios-arm64/native/ThreatAnalysis.Bridge.o
 -r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.netcore.app.runtime.nativeaot.ios-arm64/9.0.8/runtimes/ios-arm64/lib/net9.0/WindowsBase.dll
+-r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.data.sqlite.core/9.0.0/lib/net8.0/Microsoft.Data.Sqlite.dll
+-r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.bundle_e_sqlite3/2.1.10/lib/netstandard2.0/SQLitePCLRaw.batteries_v2.dll
+-r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.core/2.1.10/lib/netstandard2.0/SQLitePCLRaw.core.dll
+-r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.provider.e_sqlite3/2.1.10/lib/net6.0/SQLitePCLRaw.provider.e_sqlite3.dll
 -r:/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Contracts/bin/Release/net9.0/ThreatAnalysis.Contracts.dll
 -r:/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/bin/Release/net9.0/ThreatAnalysis.Core.dll
+-r:/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Data/bin/Release/net9.0/ThreatAnalysis.Data.dll
 -r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.netcore.app.runtime.nativeaot.ios-arm64/9.0.8/runtimes/ios-arm64/lib/net9.0/Microsoft.CSharp.dll
 -r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.netcore.app.runtime.nativeaot.ios-arm64/9.0.8/runtimes/ios-arm64/lib/net9.0/Microsoft.VisualBasic.Core.dll
 -r:/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.netcore.app.runtime.nativeaot.ios-arm64/9.0.8/runtimes/ios-arm64/lib/net9.0/Microsoft.VisualBasic.dll
@@ -242,6 +247,7 @@ obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.dll
 --singlewarn
 --nosinglewarnassembly:ThreatAnalysis.Contracts
 --nosinglewarnassembly:ThreatAnalysis.Core
+--nosinglewarnassembly:ThreatAnalysis.Data
 --nosinglewarnassembly:ThreatAnalysis.Bridge
 --resilient
 --generateunmanagedentrypoints:System.Private.CoreLib

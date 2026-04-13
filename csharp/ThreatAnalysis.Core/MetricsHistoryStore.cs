@@ -1,4 +1,5 @@
 using ThreatAnalysis.Contracts;
+using System.Text.Json;
 
 namespace ThreatAnalysis.Core;
 
@@ -14,6 +15,16 @@ public sealed class MetricsHistoryStore : IMetricsHistoryStore
     private static readonly object Sync = new();
     private static readonly Dictionary<Guid, List<MetricDataPointDto>> Store = [];
     private const int MaxPoints = 2000;
+    private static readonly string StorePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "ThreatAnalysis",
+        "metrics_history.json"
+    );
+
+    public MetricsHistoryStore()
+    {
+        Load();
+    }
 
     public void Append(Guid siteId, MetricDataPointDto point)
     {
@@ -30,6 +41,8 @@ public sealed class MetricsHistoryStore : IMetricsHistoryStore
             {
                 points.RemoveRange(0, points.Count - MaxPoints);
             }
+
+            SaveLocked();
         }
     }
 
@@ -78,4 +91,40 @@ public sealed class MetricsHistoryStore : IMetricsHistoryStore
     };
 
     private static double Avg(double[] values) => values.Length == 0 ? 0 : values.Average();
+
+    private static void SaveLocked()
+    {
+        var directory = Path.GetDirectoryName(StorePath);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var json = JsonSerializer.Serialize(Store, CoreJsonContext.Default.DictionaryGuidListMetricDataPointDto);
+        File.WriteAllText(StorePath, json);
+    }
+
+    private static void Load()
+    {
+        lock (Sync)
+        {
+            if (!File.Exists(StorePath))
+            {
+                return;
+            }
+
+            var json = File.ReadAllText(StorePath);
+            var loaded = JsonSerializer.Deserialize(json, CoreJsonContext.Default.DictionaryGuidListMetricDataPointDto);
+            if (loaded is null)
+            {
+                return;
+            }
+
+            Store.Clear();
+            foreach (var entry in loaded)
+            {
+                Store[entry.Key] = entry.Value;
+            }
+        }
+    }
 }

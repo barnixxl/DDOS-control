@@ -10,6 +10,23 @@ public interface INetdataMetricsService
 public sealed class NetdataMetricsService : INetdataMetricsService
 {
     private readonly HttpClient _httpClient;
+    private static readonly string[] Charts =
+    [
+        "system.cpu",
+        "system.ram",
+        "system.swap",
+        "system.load",
+        "system.net",
+        "netdata.clients",
+        "netdata.requests",
+        "system.tcp",
+        "system.udp",
+        "system.ipv4",
+        "system.io",
+        "system.uptime",
+        "system.interrupts",
+        "system.softirqs"
+    ];
     public NetdataMetricsService()
     {
         var handler = new HttpClientHandler
@@ -24,11 +41,11 @@ public sealed class NetdataMetricsService : INetdataMetricsService
         var baseUrl = BuildApiBaseUrl(config);
         var headers = BuildHeaders(config);
         var snapshot = new MetricsSnapshotDto { SiteName = config.Name };
-
-        var cpu = await FetchMetricAsync(baseUrl, "system.cpu", headers);
+        var metrics = await FetchAllMetricsAsync(baseUrl, headers);
+        var cpu = Get(metrics, "system.cpu");
         snapshot.CpuUsage = SumWithoutTimestamp(cpu);
 
-        var memory = await FetchMetricAsync(baseUrl, "system.ram", headers);
+        var memory = Get(metrics, "system.ram");
         if (memory is not null)
         {
             snapshot.MemoryUsed = FindByLabel(memory, "used");
@@ -38,7 +55,7 @@ public sealed class NetdataMetricsService : INetdataMetricsService
             snapshot.MemoryTotal = (snapshot.MemoryUsed ?? 0) + free + cached + buffers;
         }
 
-        var swap = await FetchMetricAsync(baseUrl, "system.swap", headers);
+        var swap = Get(metrics, "system.swap");
         if (swap is not null)
         {
             snapshot.SwapUsed = FindByLabel(swap, "used");
@@ -46,7 +63,7 @@ public sealed class NetdataMetricsService : INetdataMetricsService
             snapshot.SwapTotal = (snapshot.SwapUsed ?? 0) + freeSwap;
         }
 
-        var load = await FetchMetricAsync(baseUrl, "system.load", headers);
+        var load = Get(metrics, "system.load");
         if (load?.Data.LastOrDefault() is { Count: >= 4 } loadLast)
         {
             snapshot.Load1 = loadLast[1];
@@ -54,59 +71,74 @@ public sealed class NetdataMetricsService : INetdataMetricsService
             snapshot.Load15 = loadLast[3];
         }
 
-        var net = await FetchMetricAsync(baseUrl, "system.net", headers);
+        var net = Get(metrics, "system.net");
         if (net?.Data.LastOrDefault() is { Count: >= 3 } netLast)
         {
             snapshot.NetworkIn = netLast[1];
             snapshot.NetworkOut = netLast[2];
         }
 
-        var clients = await FetchMetricAsync(baseUrl, "netdata.clients", headers);
+        var clients = Get(metrics, "netdata.clients");
         if (clients?.Data.LastOrDefault() is { Count: >= 2 } clientsLast)
         {
             snapshot.ClientsCount = (int)clientsLast[1];
         }
 
-        var requests = await FetchMetricAsync(baseUrl, "netdata.requests", headers);
+        var requests = Get(metrics, "netdata.requests");
         if (requests?.Data.LastOrDefault() is { Count: >= 2 } reqLast)
         {
             snapshot.ApiRequests = reqLast[1];
         }
 
-        var tcp = await FetchMetricAsync(baseUrl, "system.tcp", headers);
+        var tcp = Get(metrics, "system.tcp");
         snapshot.TcpConnections = (int)(SumWithoutTimestamp(tcp) ?? 0);
 
-        var udp = await FetchMetricAsync(baseUrl, "system.udp", headers);
+        var udp = Get(metrics, "system.udp");
         snapshot.UdpConnections = (int)(SumWithoutTimestamp(udp) ?? 0);
 
-        var ipv4 = await FetchMetricAsync(baseUrl, "system.ipv4", headers);
+        var ipv4 = Get(metrics, "system.ipv4");
         if (ipv4?.Data.LastOrDefault() is { Count: >= 3 } ipv4Last)
         {
             snapshot.Ipv4In = ipv4Last[1];
             snapshot.Ipv4Out = ipv4Last[2];
         }
 
-        var io = await FetchMetricAsync(baseUrl, "system.io", headers);
+        var io = Get(metrics, "system.io");
         if (io?.Data.LastOrDefault() is { Count: >= 3 } ioLast)
         {
             snapshot.DiskRead = ioLast[1];
             snapshot.DiskWrite = ioLast[2];
         }
 
-        var uptime = await FetchMetricAsync(baseUrl, "system.uptime", headers);
+        var uptime = Get(metrics, "system.uptime");
         if (uptime?.Data.LastOrDefault() is { Count: >= 2 } uptimeLast)
         {
             snapshot.UptimeSeconds = uptimeLast[1];
         }
 
-        var interrupts = await FetchMetricAsync(baseUrl, "system.interrupts", headers);
+        var interrupts = Get(metrics, "system.interrupts");
         snapshot.Interrupts = SumWithoutTimestamp(interrupts);
 
-        var softirqs = await FetchMetricAsync(baseUrl, "system.softirqs", headers);
+        var softirqs = Get(metrics, "system.softirqs");
         snapshot.Softirqs = SumWithoutTimestamp(softirqs);
 
         return snapshot;
     }
+
+    private async Task<Dictionary<string, NetdataDataPointPayload?>> FetchAllMetricsAsync(string baseUrl, Dictionary<string, string> headers)
+    {
+        var tasks = Charts.ToDictionary(
+            chart => chart,
+            chart => FetchMetricAsync(baseUrl, chart, headers)
+        );
+
+        await Task.WhenAll(tasks.Values);
+
+        return tasks.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.Result);
+    }
+
+    private static NetdataDataPointPayload? Get(Dictionary<string, NetdataDataPointPayload?> metrics, string key) =>
+        metrics.TryGetValue(key, out var value) ? value : null;
 
     private static string BuildApiBaseUrl(SiteConfigDto config)
     {

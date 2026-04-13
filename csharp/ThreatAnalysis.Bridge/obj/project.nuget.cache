@@ -1,11 +1,18 @@
 {
   "version": 2,
-  "dgSpecHash": "/RVwlewr+Gw=",
+  "dgSpecHash": "RdD8POmNnxc=",
   "success": true,
   "projectFilePath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/ThreatAnalysis.Bridge.csproj",
   "expectedPackageFiles": [
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.data.sqlite/9.0.0/microsoft.data.sqlite.9.0.0.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.data.sqlite.core/9.0.0/microsoft.data.sqlite.core.9.0.0.nupkg.sha512",
     "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.dotnet.ilcompiler/9.0.8/microsoft.dotnet.ilcompiler.9.0.8.nupkg.sha512",
     "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.net.illink.tasks/9.0.8/microsoft.net.illink.tasks.9.0.8.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.bundle_e_sqlite3/2.1.10/sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.core/2.1.10/sqlitepclraw.core.2.1.10.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.lib.e_sqlite3/2.1.10/sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.provider.e_sqlite3/2.1.10/sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
+    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/system.memory/4.5.3/system.memory.4.5.3.nupkg.sha512",
     "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/system.text.json/9.0.0/system.text.json.9.0.0.nupkg.sha512",
     "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.netcore.app.runtime.nativeaot.ios-arm64/9.0.8/microsoft.netcore.app.runtime.nativeaot.ios-arm64.9.0.8.nupkg.sha512",
     "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/runtime.osx-x64.microsoft.dotnet.ilcompiler/9.0.8/runtime.osx-x64.microsoft.dotnet.ilcompiler.9.0.8.nupkg.sha512"

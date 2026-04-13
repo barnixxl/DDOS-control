@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using ThreatAnalysis.Core;
 using ThreatAnalysis.Contracts;
+using ThreatAnalysis.Data;
 
 namespace ThreatAnalysis.Bridge
 {
@@ -13,8 +14,8 @@ namespace ThreatAnalysis.Bridge
         private static readonly IWebsiteMonitorService _monitorService = new WebsiteMonitorService();
         private static readonly INetdataMetricsService _metricsService = new NetdataMetricsService();
         private static readonly IThresholdEvaluationService _thresholdService = new ThresholdEvaluationService();
-        private static readonly IMetricsHistoryStore _historyStore = new MetricsHistoryStore();
-        private static readonly IEventLogStore _eventLogStore = new EventLogStore();
+        private static readonly IMetricsHistorySqlRepository _historyStore = new MetricsHistorySqlRepository();
+        private static readonly IEventLogSqlRepository _eventLogStore = new EventLogSqlRepository();
 
         [UnmanagedCallersOnly(EntryPoint = "ping")]
         public static unsafe byte* Ping()

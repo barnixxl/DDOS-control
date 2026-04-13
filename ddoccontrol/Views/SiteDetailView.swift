@@ -253,6 +253,7 @@ class SiteDetailViewModel: ObservableObject {
 
     private let site: SiteConfiguration
     private var timer: Timer?
+    private var isRefreshing = false
     var thresholds: MonitoringThresholds { site.thresholds }
 
     init(site: SiteConfiguration) {
@@ -264,6 +265,7 @@ class SiteDetailViewModel: ObservableObject {
         timer = Timer.scheduledTimer(withTimeInterval: Double(site.monitorInterval) / 1000.0, repeats: true) { _ in
             self.refresh()
         }
+        timer?.tolerance = 0.5
     }
 
     func stopMonitoring() {
@@ -277,25 +279,46 @@ class SiteDetailViewModel: ObservableObject {
         }
     }
 
-    @MainActor
     func refreshAsync() async {
-        isLoading = true
-        error = nil
+        if isRefreshing {
+            return
+        }
+        isRefreshing = true
+        await MainActor.run {
+            self.isLoading = true
+            self.error = nil
+        }
 
-        guard let snapshot = CThreatBridge.fetchSiteMetricsSnapshot(config: site) else {
-            self.error = "Не удалось загрузить метрики через C# bridge"
-            isLoading = false
+        let snapshot = await Task.detached(priority: .userInitiated) { [site] in
+            CThreatBridge.fetchSiteMetricsSnapshot(config: site)
+        }.value
+
+        guard let snapshot else {
+            await MainActor.run {
+                self.error = "Не удалось загрузить метрики через C# bridge"
+                self.isLoading = false
+            }
+            isRefreshing = false
             return
         }
 
-        apply(snapshot: snapshot)
-        SiteConfigStore.shared.updateLastChecked(for: site)
-        CThreatBridge.appendMetricPoint(siteId: site.id, snapshot: snapshot)
-        checkThresholdsAndNotify(snapshot: snapshot)
+        await MainActor.run {
+            self.apply(snapshot: snapshot)
+            SiteConfigStore.shared.updateLastChecked(for: self.site)
+        }
 
-        isLoading = false
+        await Task.detached(priority: .utility) { [site] in
+            CThreatBridge.appendMetricPoint(siteId: site.id, snapshot: snapshot)
+        }.value
+
+        await MainActor.run {
+            self.checkThresholdsAndNotify(snapshot: snapshot)
+            self.isLoading = false
+        }
+        isRefreshing = false
     }
 
+    @MainActor
     private func apply(snapshot: SiteMetricsSnapshot) {
         cpuData = snapshot.cpuUsage
         if let used = snapshot.memoryUsed, let total = snapshot.memoryTotal {
@@ -347,6 +370,7 @@ class SiteDetailViewModel: ObservableObject {
         sensorsData = nil
     }
 
+    @MainActor
     private func checkThresholdsAndNotify(snapshot: SiteMetricsSnapshot) {
         let notificationService = NotificationService.shared
 

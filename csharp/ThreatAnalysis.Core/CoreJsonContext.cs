@@ -8,6 +8,8 @@ namespace ThreatAnalysis.Core;
 [JsonSerializable(typeof(HealthStatusDto))]
 [JsonSerializable(typeof(ThreatLogDto))]
 [JsonSerializable(typeof(NetdataDataPointPayload))]
+[JsonSerializable(typeof(List<SiteLogEventDto>))]
+[JsonSerializable(typeof(Dictionary<Guid, List<MetricDataPointDto>>))]
 internal partial class CoreJsonContext : JsonSerializerContext
 {
 }

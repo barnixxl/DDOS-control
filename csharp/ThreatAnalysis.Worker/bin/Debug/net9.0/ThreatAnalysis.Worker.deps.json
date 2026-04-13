@@ -1,0 +1,55 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v9.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v9.0": {
+      "ThreatAnalysis.Worker/1.0.0": {
+        "dependencies": {
+          "ThreatAnalysis.Core": "1.0.0"
+        },
+        "runtime": {
+          "ThreatAnalysis.Worker.dll": {}
+        }
+      },
+      "ThreatAnalysis.Contracts/1.0.0": {
+        "runtime": {
+          "ThreatAnalysis.Contracts.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "ThreatAnalysis.Core/1.0.0": {
+        "dependencies": {
+          "ThreatAnalysis.Contracts": "1.0.0"
+        },
+        "runtime": {
+          "ThreatAnalysis.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "ThreatAnalysis.Worker/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ThreatAnalysis.Contracts/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ThreatAnalysis.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

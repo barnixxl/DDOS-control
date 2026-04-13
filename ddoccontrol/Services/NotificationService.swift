@@ -8,6 +8,8 @@ class NotificationService: ObservableObject {
     static let shared = NotificationService()
     
     @Published var isAuthorized = false
+    private var lastNotificationAt: [String: Date] = [:]
+    private let cooldownSeconds: TimeInterval = 30
     
     private init() {
         checkAuthorization()
@@ -94,6 +96,13 @@ class NotificationService: ObservableObject {
         threshold: Double,
         severity: NotificationSeverity
     ) {
+        let key = "\(site.id.uuidString)|\(metric)|\(severity.rawValue)"
+        let now = Date()
+        if let lastSent = lastNotificationAt[key], now.timeIntervalSince(lastSent) < cooldownSeconds {
+            return
+        }
+        lastNotificationAt[key] = now
+
         let title = severity == .critical ? "🚨 Критическое значение!" : "⚠️ Превышен порог"
         let body = "\(site.name): \(metric) = \(String(format: "%.1f", value))% (порог: \(Int(threshold))%)"
         
@@ -165,7 +174,6 @@ class EventLogService: ObservableObject {
         
         CThreatBridge.appendEvent(event)
         events = CThreatBridge.fetchEventLog() ?? [event]
-        saveEvents()
     }
     
     func getEvents(

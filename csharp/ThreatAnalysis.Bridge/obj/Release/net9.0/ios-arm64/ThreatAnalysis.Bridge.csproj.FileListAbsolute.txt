@@ -16,3 +16,5 @@
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/refint/ThreatAnalysis.Bridge.dll
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.pdb
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ref/ThreatAnalysis.Bridge.dll
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/ThreatAnalysis.Data.dll
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/bin/Release/net9.0/ios-arm64/ThreatAnalysis.Data.pdb

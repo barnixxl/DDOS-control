@@ -1,4 +1,5 @@
 using ThreatAnalysis.Contracts;
+using System.Text.Json;
 
 namespace ThreatAnalysis.Core;
 
@@ -16,6 +17,16 @@ public sealed class EventLogStore : IEventLogStore
     private static readonly object Sync = new();
     private static readonly List<SiteLogEventDto> Events = [];
     private const int MaxEvents = 1000;
+    private static readonly string StorePath = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+        "ThreatAnalysis",
+        "event_log.json"
+    );
+
+    public EventLogStore()
+    {
+        Load();
+    }
 
     public IReadOnlyList<SiteLogEventDto> GetAll()
     {
@@ -34,6 +45,8 @@ public sealed class EventLogStore : IEventLogStore
             {
                 Events.RemoveRange(0, Events.Count - MaxEvents);
             }
+
+            SaveLocked();
         }
     }
 
@@ -42,6 +55,7 @@ public sealed class EventLogStore : IEventLogStore
         lock (Sync)
         {
             Events.RemoveAll(x => x.Id == id);
+            SaveLocked();
         }
     }
 
@@ -50,6 +64,7 @@ public sealed class EventLogStore : IEventLogStore
         lock (Sync)
         {
             Events.Clear();
+            SaveLocked();
         }
     }
 
@@ -59,6 +74,40 @@ public sealed class EventLogStore : IEventLogStore
         lock (Sync)
         {
             Events.RemoveAll(x => x.Timestamp < cutoff);
+            SaveLocked();
+        }
+    }
+
+    private static void SaveLocked()
+    {
+        var directory = Path.GetDirectoryName(StorePath);
+        if (!string.IsNullOrWhiteSpace(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        var json = JsonSerializer.Serialize(Events, CoreJsonContext.Default.ListSiteLogEventDto);
+        File.WriteAllText(StorePath, json);
+    }
+
+    private static void Load()
+    {
+        lock (Sync)
+        {
+            if (!File.Exists(StorePath))
+            {
+                return;
+            }
+
+            var json = File.ReadAllText(StorePath);
+            var loaded = JsonSerializer.Deserialize(json, CoreJsonContext.Default.ListSiteLogEventDto);
+            if (loaded is null)
+            {
+                return;
+            }
+
+            Events.Clear();
+            Events.AddRange(loaded);
         }
     }
 }

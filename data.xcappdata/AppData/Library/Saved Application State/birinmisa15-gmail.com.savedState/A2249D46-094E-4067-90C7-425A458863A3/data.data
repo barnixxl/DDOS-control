@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CanvasRestorationUserActivityTypeKey</key>
+	<string>com.apple.SwiftUI.stateRestoration</string>
+	<key>CanvasRestorationUserActivityUserInfoDataKey</key>
+	<data>
+	YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMS
+	AAGGoF8QD05TS2V5ZWRBcmNoaXZlctEICV8QKENhbnZhc1Jlc3RvcmF0aW9uVXNlckFj
+	dGl2aXR5VXNlckluZm9LZXmAAaULDBUWF1UkbnVsbNMNDg8QEhRXTlMua2V5c1pOUy5v
+	YmplY3RzViRjbGFzc6ERgAKhE4ADgARfEBljb20uYXBwbGUuU3dpZnRVSS5zY2VuZUlE
+	XxEBeVN3aWZ0VUkuWlN0YWNrPFN3aWZ0VUkuVHVwbGVWaWV3PChTd2lmdFVJLk1vZGlm
+	aWVkQ29udGVudDxTd2lmdFVJLk1vZGlmaWVkQ29udGVudDxkZG9jY29udHJvbC5Db250
+	ZW50VmlldywgU3dpZnRVSS5fT3BhY2l0eUVmZmVjdD4sIFN3aWZ0VUkuX0FwcGVhcmFu
+	Y2VBY3Rpb25Nb2RpZmllcj4sIFN3aWZ0Lk9wdGlvbmFsPFN3aWZ0VUkuTW9kaWZpZWRD
+	b250ZW50PFN3aWZ0VUkuTW9kaWZpZWRDb250ZW50PGRkb2Njb250cm9sLkxhdW5jaFNj
+	cmVlbiwgU3dpZnRVSS5fVHJhaXRXcml0aW5nTW9kaWZpZXI8U3dpZnRVSS5UcmFuc2l0
+	aW9uVHJhaXRLZXk+PiwgU3dpZnRVSS5fVHJhaXRXcml0aW5nTW9kaWZpZXI8U3dpZnRV
+	SS5aSW5kZXhUcmFpdEtleT4+Pik+Pi0x0hgZGhtaJGNsYXNzbmFtZVgkY2xhc3Nlc1xO
+	U0RpY3Rpb25hcnmiGhxYTlNPYmplY3QACAARABoAJAApADIANwBJAEwAdwB5AH8AhQCM
+	AJQAnwCmAKgAqgCsAK4AsADMAkkCTgJZAmICbwJyAAAAAAAAAgEAAAAAAAAAHQAAAAAA
+	AAAAAAAAAAAAAns=
+	</data>
+</dict>
+</plist>

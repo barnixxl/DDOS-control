@@ -1,0 +1,12 @@
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/bin/Debug/net9.0/ThreatAnalysis.Collectors.deps.json
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/bin/Debug/net9.0/ThreatAnalysis.Collectors.dll
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/bin/Debug/net9.0/ThreatAnalysis.Collectors.pdb
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.GeneratedMSBuildEditorConfig.editorconfig
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.AssemblyInfoInputs.cache
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.AssemblyInfo.cs
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.csproj.CoreCompileInputs.cache
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.sourcelink.json
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.dll
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/refint/ThreatAnalysis.Collectors.dll
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ThreatAnalysis.Collectors.pdb
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/Debug/net9.0/ref/ThreatAnalysis.Collectors.dll

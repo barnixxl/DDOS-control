@@ -70,7 +70,7 @@ enum CThreatBridge {
         }
     }
 
-    static func fetchSiteMetricsSnapshot(config: SiteConfiguration) -> SiteMetricsSnapshot? {
+    nonisolated static func fetchSiteMetricsSnapshot(config: SiteConfiguration) -> SiteMetricsSnapshot? {
         guard let json = encodeToJSONString(config) else { return nil }
         return json.withCString { ptr in
             decodeFromNative(call: { get_site_metrics_snapshot(ptr) })
@@ -96,7 +96,7 @@ enum CThreatBridge {
         }
     }
 
-    static func appendMetricPoint(siteId: UUID, snapshot: SiteMetricsSnapshot) {
+    nonisolated static func appendMetricPoint(siteId: UUID, snapshot: SiteMetricsSnapshot) {
         guard let snapshotJson = encodeToJSONString(snapshot) else { return }
         siteId.uuidString.withCString { sitePtr in
             snapshotJson.withCString { snapshotPtr in

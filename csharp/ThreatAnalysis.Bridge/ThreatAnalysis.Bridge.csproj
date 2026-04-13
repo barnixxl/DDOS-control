@@ -14,6 +14,7 @@
   <ItemGroup>
     <ProjectReference Include="..\ThreatAnalysis.Contracts\ThreatAnalysis.Contracts.csproj" />
     <ProjectReference Include="..\ThreatAnalysis.Core\ThreatAnalysis.Core.csproj" />
+    <ProjectReference Include="..\ThreatAnalysis.Data\ThreatAnalysis.Data.csproj" />
   </ItemGroup>
 
   <ItemGroup>
