@@ -10,6 +10,7 @@
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.AssemblyInfoInputs.cache
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.AssemblyInfo.cs
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.csproj.CoreCompileInputs.cache
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.sourcelink.json
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAn.32CDC302.Up2Date
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/ThreatAnalysis.Bridge.dll
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Bridge/obj/Release/net9.0/ios-arm64/refint/ThreatAnalysis.Bridge.dll

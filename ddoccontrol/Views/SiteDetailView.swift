@@ -29,7 +29,7 @@ struct SiteDetailView: View {
                 
                 ScrollView {
                     VStack(spacing: 16) {
-                        if viewModel.isLoading && viewModel.serverInfo == nil {
+                        if viewModel.isLoading && viewModel.cpuData == nil {
                             ProgressView("Подключение к серверу...")
                                 .padding(.top, 50)
                         } else if let error = viewModel.error {
@@ -37,7 +37,7 @@ struct SiteDetailView: View {
                         } else {
                             switch selectedTab {
                             case 0:
-                                OverviewTab(viewModel: viewModel, site: site)
+                                OverviewTab(viewModel: viewModel)
                             case 1:
                                 ProcessesTab(viewModel: viewModel)
                             case 2:
@@ -47,7 +47,7 @@ struct SiteDetailView: View {
                             case 4:
                                 SystemTab(viewModel: viewModel)
                             default:
-                                OverviewTab(viewModel: viewModel, site: site)
+                                OverviewTab(viewModel: viewModel)
                             }
                         }
                     }
@@ -94,24 +94,19 @@ struct SiteDetailView: View {
 @available(iOS 15.0, *)
 struct OverviewTab: View {
     @ObservedObject var viewModel: SiteDetailViewModel
-    let site: SiteConfiguration
     
     var body: some View {
         VStack(spacing: 16) {
-            if let info = viewModel.serverInfo {
-                ServerOverviewCard(site: site, info: info)
-            }
-            
             if let clients = viewModel.clientsCount {
                 ClientsCard(count: clients)
             }
             
             if let cpu = viewModel.cpuData {
-                CpuCard(cpu: cpu, thresholds: site.thresholds)
+                CpuCard(cpu: cpu, thresholds: viewModel.thresholds)
             }
             
             if let memory = viewModel.memoryData {
-                MemoryCard(memory: memory, thresholds: site.thresholds)
+                MemoryCard(memory: memory, thresholds: viewModel.thresholds)
             }
             
             if let swap = viewModel.swapData {
@@ -217,41 +212,6 @@ struct SystemTab: View {
     }
 }
 
-// MARK: - Data Models
-
-struct NetdataInfo: Codable {
-    let version: String
-    let osName: String
-    let coresTotal: String
-    let ramTotal: String
-    let totalDiskSpace: String
-    let kernelName: String
-    let kernelVersion: String
-    let architecture: String
-    let hostname: String
-    let osVersion: String
-    let osVersionId: String
-    
-    private enum CodingKeys: String, CodingKey {
-        case version
-        case osName = "os_name"
-        case coresTotal = "cores_total"
-        case ramTotal = "ram_total"
-        case totalDiskSpace = "total_disk_space"
-        case kernelName = "kernel_name"
-        case kernelVersion = "kernel_version"
-        case architecture
-        case hostname
-        case osVersion = "os_version"
-        case osVersionId = "os_version_id"
-    }
-}
-
-struct NetdataDataPoint: Codable {
-    let labels: [String]
-    let data: [[Double]]
-}
-
 struct ProcessInfo: Identifiable {
     let id = UUID()
     let name: String
@@ -270,7 +230,6 @@ struct DiskSpaceInfo: Identifiable {
 
 @available(iOS 15.0, *)
 class SiteDetailViewModel: ObservableObject {
-    @Published var serverInfo: NetdataInfo?
     @Published var cpuData: Double?
     @Published var memoryData: (used: Double, total: Double)?
     @Published var swapData: (used: Double, total: Double)?
@@ -291,344 +250,128 @@ class SiteDetailViewModel: ObservableObject {
     @Published var sensorsData: [(name: String, value: Double)]?
     @Published var isLoading = false
     @Published var error: String?
-    
+
     private let site: SiteConfiguration
     private var timer: Timer?
-    
+    var thresholds: MonitoringThresholds { site.thresholds }
+
     init(site: SiteConfiguration) {
         self.site = site
     }
-    
+
     func startMonitoring() {
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: Double(site.monitorInterval) / 1000.0, repeats: true) { _ in
             self.refresh()
         }
     }
-    
+
     func stopMonitoring() {
         timer?.invalidate()
         timer = nil
     }
-    
+
     func refresh() {
         Task {
             await refreshAsync()
         }
     }
-    
+
     @MainActor
     func refreshAsync() async {
         isLoading = true
         error = nil
-        
-        do {
-            // Fetch all data in parallel
-            async let infoTask = fetchInfo()
-            async let cpuTask = fetchMetric(endpoint: site.cpuEndpoint, chartName: "system.cpu")
-            async let memoryTask = fetchMetric(endpoint: site.memoryEndpoint, chartName: "system.ram")
-            async let swapTask = fetchMetric(endpoint: site.swapEndpoint, chartName: "system.swap")
-            async let loadTask = fetchMetric(endpoint: site.loadEndpoint, chartName: "system.load")
-            async let netTask = fetchMetric(endpoint: site.networkEndpoint, chartName: "system.net")
-            async let clientsTask = fetchMetric(endpoint: site.clientsEndpoint, chartName: "netdata.clients")
-            async let requestsTask = fetchMetric(endpoint: site.requestsEndpoint, chartName: "netdata.requests")
-            async let tcpTask = fetchMetric(endpoint: site.tcpEndpoint, chartName: "system.tcp")
-            async let udpTask = fetchMetric(endpoint: site.udpEndpoint, chartName: "system.udp")
-            async let ipv4Task = fetchMetric(endpoint: site.ipv4Endpoint, chartName: "system.ipv4")
-            async let diskIOTask = fetchMetric(endpoint: site.diskIOEndpoint, chartName: "system.io")
-            async let uptimeTask = fetchMetric(endpoint: site.uptimeEndpoint, chartName: "system.uptime")
-            async let interruptsTask = fetchMetric(endpoint: site.interruptsEndpoint, chartName: "system.interrupts")
-            async let softirqsTask = fetchMetric(endpoint: site.softirqsEndpoint, chartName: "system.softirqs")
-            
-            let (info, cpuRaw, memoryRaw, swapRaw, loadRaw, netRaw, clientsRaw, requestsRaw, tcpRaw, udpRaw, ipv4Raw, diskIORaw, uptimeRaw, interruptsRaw, softirqsRaw) = await (
-                infoTask, cpuTask, memoryTask, swapTask, loadTask, netTask, clientsTask, requestsTask, tcpTask, udpTask, ipv4Task, diskIOTask, uptimeTask, interruptsTask, softirqsTask
-            )
-            
-            self.serverInfo = info
-            
-            // Parse CPU
-            if let raw = cpuRaw {
-                self.cpuData = parseCpu(from: raw)
-            }
-            
-            // Parse Memory
-            if let raw = memoryRaw {
-                self.memoryData = parseMemory(from: raw)
-            }
-            
-            // Parse Swap
-            if let raw = swapRaw {
-                self.swapData = parseSwap(from: raw)
-            }
-            
-            // Parse Load
-            if let raw = loadRaw {
-                self.loadData = parseLoad(from: raw)
-            }
-            
-            // Parse Network
-            if let raw = netRaw {
-                self.networkData = parseNetwork(from: raw)
-            }
-            
-            // Parse Clients
-            if let raw = clientsRaw, let last = raw.data.last {
-                self.clientsCount = Int(last[1])
-            }
-            
-            // Parse API Requests
-            if let raw = requestsRaw, let last = raw.data.last {
-                self.apiRequests = last[1]
-            }
-            
-            // Parse TCP
-            if let raw = tcpRaw, let last = raw.data.last {
-                self.tcpConnections = Int(last.dropFirst().reduce(0, +))
-            }
-            
-            // Parse UDP
-            if let raw = udpRaw, let last = raw.data.last {
-                self.udpConnections = Int(last.dropFirst().reduce(0, +))
-            }
-            
-            // Parse IPv4
-            if let raw = ipv4Raw, let last = raw.data.last, last.count >= 3 {
-                self.ipv4Stats = (last[1], last[2])
-            }
-            
-            // Parse Disk I/O
-            if let raw = diskIORaw {
-                self.diskIOData = parseDiskIO(from: raw)
-            }
-            
-            // Parse Uptime
-            if let raw = uptimeRaw, let last = raw.data.last {
-                self.uptimeData = last[1]
-            }
-            
-            // Parse Interrupts
-            if let raw = interruptsRaw, let last = raw.data.last {
-                self.interruptsData = last.dropFirst().reduce(0, +)
-            }
-            
-            // Parse Softirqs
-            if let raw = softirqsRaw, let last = raw.data.last {
-                self.softirqsData = last.dropFirst().reduce(0, +)
-            }
-            
-            // Fetch disk space and processes
-            async let diskSpaceTask = fetchDiskSpace()
-            async let processesTask = fetchTopProcesses()
-            async let usersTask = fetchUsers()
-            async let sensorsTask = fetchSensors()
-            
-            let (diskSpace, processes, users, sensors) = await (diskSpaceTask, processesTask, usersTask, sensorsTask)
-            
-            self.diskSpaceData = diskSpace
-            self.topProcesses = processes
-            self.usersCount = users
-            self.sensorsData = sensors
-            
-            SiteConfigStore.shared.updateLastChecked(for: site)
-            
-            // Save metrics to history
-            MetricsHistoryService.shared.addMetric(
-                siteId: site.id,
-                cpu: cpuData,
-                memory: memoryData.map { $0.used / $0.total * 100 },
-                networkIn: networkData?.in,
-                networkOut: networkData?.out,
-                load1: loadData?.load1,
-                connections: clientsCount
-            )
-            
-            // Check thresholds and send notifications
-            checkThresholdsAndNotify()
-            
-        } catch {
-            self.error = "Ошибка: \(error.localizedDescription)"
+
+        guard let snapshot = CThreatBridge.fetchSiteMetricsSnapshot(config: site) else {
+            self.error = "Не удалось загрузить метрики через C# bridge"
+            isLoading = false
+            return
         }
-        
+
+        apply(snapshot: snapshot)
+        SiteConfigStore.shared.updateLastChecked(for: site)
+        CThreatBridge.appendMetricPoint(siteId: site.id, snapshot: snapshot)
+        checkThresholdsAndNotify(snapshot: snapshot)
+
         isLoading = false
     }
-    
-    // MARK: - Fetch Methods
-    
-    private func fetchData(from endpoint: String) async throws -> Data {
-        guard let url = URL(string: endpoint) else {
-            throw URLError(.badURL)
+
+    private func apply(snapshot: SiteMetricsSnapshot) {
+        cpuData = snapshot.cpuUsage
+        if let used = snapshot.memoryUsed, let total = snapshot.memoryTotal {
+            memoryData = (used, total)
+        } else {
+            memoryData = nil
         }
-        
-        var request = URLRequest(url: url)
-        request.timeoutInterval = 25
-        
-        if !site.apiKey.isEmpty {
-            request.setValue("Bearer \(site.apiKey)", forHTTPHeaderField: "Authorization")
+        if let used = snapshot.swapUsed, let total = snapshot.swapTotal {
+            swapData = (used, total)
+        } else {
+            swapData = nil
         }
-        
-        let (data, response) = try await URLSession.shared.data(for: request)
-        
-        if let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode != 200 {
-            throw URLError(.badServerResponse)
+        if let load1 = snapshot.load1, let load5 = snapshot.load5, let load15 = snapshot.load15 {
+            loadData = (load1, load5, load15)
+        } else {
+            loadData = nil
         }
-        
-        return data
-    }
-    
-    private func fetchInfo() async -> NetdataInfo? {
-        do {
-            let data = try await fetchData(from: site.infoEndpoint)
-            return try JSONDecoder().decode(NetdataInfo.self, from: data)
-        } catch {
-            return nil
+        if let netIn = snapshot.networkIn, let netOut = snapshot.networkOut {
+            networkData = (netIn, netOut)
+        } else {
+            networkData = nil
         }
-    }
-    
-    private func fetchMetric(endpoint: String, chartName: String) async -> NetdataDataPoint? {
-        do {
-            let data = try await fetchData(from: endpoint)
-            return try JSONDecoder().decode(NetdataDataPoint.self, from: data)
-        } catch {
-            return nil
+
+        clientsCount = snapshot.clientsCount
+        apiRequests = snapshot.apiRequests
+        tcpConnections = snapshot.tcpConnections
+        udpConnections = snapshot.udpConnections
+
+        if let inPackets = snapshot.ipv4In, let outPackets = snapshot.ipv4Out {
+            ipv4Stats = (inPackets, outPackets)
+        } else {
+            ipv4Stats = nil
         }
-    }
-    
-    private func fetchDiskSpace() async -> [DiskSpaceInfo]? {
-        // For now, return nil - we'll add proper disk space parsing later
-        return nil
-    }
-    
-    private func fetchTopProcesses() async -> [ProcessInfo]? {
-        // Fetch apps.cpu and apps.mem to get top processes
-        return nil // Will implement later
-    }
-    
-    private func fetchUsers() async -> Int? {
-        // Count unique users from processes
-        return nil // Will implement later
-    }
-    
-    private func fetchSensors() async -> [(name: String, value: Double)]? {
-        // Fetch temperature sensors if available
-        return nil // Will implement later
-    }
-    
-    // MARK: - Parsing Helpers
-    
-    private func parseCpu(from data: NetdataDataPoint) -> Double? {
-        guard let last = data.data.last else { return nil }
-        return last.dropFirst().reduce(0, +)
-    }
-    
-    private func parseMemory(from data: NetdataDataPoint) -> (used: Double, total: Double)? {
-        guard let last = data.data.last else { return nil }
-        
-        var used: Double = 0
-        var total: Double = 0
-        
-        for (index, label) in data.labels.enumerated() {
-            if label == "used" {
-                used = last[index]
-            } else if label == "free" || label == "cached" || label == "buffers" {
-                total += last[index]
-            }
+
+        if let read = snapshot.diskRead, let write = snapshot.diskWrite {
+            diskIOData = (read, write)
+        } else {
+            diskIOData = nil
         }
-        total += used
-        
-        return (used, total)
+
+        uptimeData = snapshot.uptimeSeconds
+        interruptsData = snapshot.interrupts
+        softirqsData = snapshot.softirqs
+
+        // Placeholder values until dedicated C# collectors are added.
+        diskSpaceData = nil
+        topProcesses = nil
+        usersCount = nil
+        sensorsData = nil
     }
-    
-    private func parseSwap(from data: NetdataDataPoint) -> (used: Double, total: Double)? {
-        guard let last = data.data.last else { return nil }
-        
-        var used: Double = 0
-        var free: Double = 0
-        
-        for (index, label) in data.labels.enumerated() {
-            if label == "used" {
-                used = last[index]
-            } else if label == "free" {
-                free = last[index]
-            }
-        }
-        
-        return (used, used + free)
-    }
-    
-    private func parseLoad(from data: NetdataDataPoint) -> (load1: Double, load5: Double, load15: Double)? {
-        guard let last = data.data.last, last.count >= 4 else { return nil }
-        return (last[1], last[2], last[3])
-    }
-    
-    private func parseNetwork(from data: NetdataDataPoint) -> (in: Double, out: Double)? {
-        guard let last = data.data.last, last.count >= 3 else { return nil }
-        return (last[1], last[2])
-    }
-    
-    private func parseDiskIO(from data: NetdataDataPoint) -> (read: Double, write: Double)? {
-        guard let last = data.data.last, last.count >= 3 else { return nil }
-        return (last[1], last[2])
-    }
-    
-    private func checkThresholdsAndNotify() {
+
+    private func checkThresholdsAndNotify(snapshot: SiteMetricsSnapshot) {
         let notificationService = NotificationService.shared
-        
-        // Check CPU
-        if let cpu = cpuData {
-            if cpu >= Double(site.thresholds.cpuCritical) {
-                notificationService.scheduleThresholdNotification(
-                    site: site,
-                    metric: "CPU",
-                    value: cpu,
-                    threshold: Double(site.thresholds.cpuCritical),
-                    severity: .critical
-                )
-            } else if cpu >= Double(site.thresholds.cpuWarning) {
-                notificationService.scheduleThresholdNotification(
-                    site: site,
-                    metric: "CPU",
-                    value: cpu,
-                    threshold: Double(site.thresholds.cpuWarning),
-                    severity: .warning
-                )
-            }
+
+        guard let alerts = CThreatBridge.evaluateThresholds(snapshot: snapshot, thresholds: site.thresholds, siteName: site.name) else {
+            return
         }
-        
-        // Check Memory
-        if let memory = memoryData {
-            let usagePercent = memory.used / memory.total * 100
-            if usagePercent >= Double(site.thresholds.memoryCritical) {
-                notificationService.scheduleThresholdNotification(
-                    site: site,
-                    metric: "Memory",
-                    value: usagePercent,
-                    threshold: Double(site.thresholds.memoryCritical),
-                    severity: .critical
-                )
-            } else if usagePercent >= Double(site.thresholds.memoryWarning) {
-                notificationService.scheduleThresholdNotification(
-                    site: site,
-                    metric: "Memory",
-                    value: usagePercent,
-                    threshold: Double(site.thresholds.memoryWarning),
-                    severity: .warning
-                )
+
+        for alert in alerts {
+            let severity: NotificationSeverity
+            switch alert.severity {
+            case "critical":
+                severity = .critical
+            case "warning":
+                severity = .warning
+            default:
+                severity = .info
             }
-        }
-        
-        // Check Load
-        if let load = loadData {
-            let cores = Double(site.thresholds.cpuCritical) / 100.0 * 4.0 // Estimate cores
-            let normalizedLoad = load.load1 / max(cores, 1.0) * 100.0
-            if normalizedLoad >= 150 {
-                notificationService.scheduleThresholdNotification(
-                    site: site,
-                    metric: "Load Average",
-                    value: load.load1,
-                    threshold: 4.0,
-                    severity: .warning
-                )
-            }
+
+            notificationService.scheduleThresholdNotification(
+                site: site,
+                metric: alert.metric,
+                value: alert.value,
+                threshold: alert.threshold,
+                severity: severity
+            )
         }
     }
 }
@@ -660,76 +403,6 @@ struct ErrorView: View {
             .buttonStyle(.bordered)
         }
         .padding()
-    }
-}
-
-@available(iOS 15.0, *)
-struct ServerOverviewCard: View {
-    let site: SiteConfiguration
-    let info: NetdataInfo
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Image(systemName: "server.rack")
-                    .foregroundColor(.blue)
-                Text(site.name)
-                    .font(.headline)
-                Spacer()
-                Circle()
-                    .fill(Color.green)
-                    .frame(width: 10, height: 10)
-            }
-            
-            Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 8) {
-                GridRow {
-                    InfoItem(title: "ОС", value: "\(info.osName) \(info.osVersion)")
-                    InfoItem(title: "Ядро", value: "\(info.kernelVersion)")
-                }
-                GridRow {
-                    InfoItem(title: "Архитектура", value: info.architecture)
-                    InfoItem(title: "CPU ядер", value: info.coresTotal)
-                }
-                GridRow {
-                    InfoItem(title: "RAM", value: formatBytes(Double(info.ramTotal) ?? 0))
-                    InfoItem(title: "Диск", value: formatBytes(Double(info.totalDiskSpace) ?? 0))
-                }
-            }
-            
-            Text("Netdata \(info.version)")
-                .font(.caption)
-                .foregroundColor(.secondary)
-        }
-        .padding()
-        .background(Color(.systemBackground))
-        .cornerRadius(12)
-        .shadow(radius: 2)
-    }
-    
-    private func formatBytes(_ bytes: Double) -> String {
-        let gb = bytes / 1_073_741_824
-        if gb >= 1 {
-            return String(format: "%.0f GB", gb)
-        }
-        let mb = bytes / 1_048_576
-        return String(format: "%.0f MB", mb)
-    }
-}
-
-@available(iOS 15.0, *)
-struct InfoItem: View {
-    let title: String
-    let value: String
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.caption)
-                .foregroundColor(.secondary)
-            Text(value)
-                .font(.caption)
-                .bold()
-        }
     }
 }
 

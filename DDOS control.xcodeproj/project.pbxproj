@@ -21,6 +21,7 @@
 
 /* Begin PBXFileReference section */
 		4561CA9A2F3B8DAB003BFDA8 /* ddoccontrol.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ddoccontrol.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		INFO1234567890123456 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 0; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
@@ -39,6 +40,9 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4561CA9C2F3B8DAB003BFDA8 /* ddoccontrol */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			children = (
+				INFO1234567890123456 /* Info.plist */,
+			);
 			exceptions = (
 				45941DD22F3CBAAB00F7D5AD /* Exceptions for "ddoccontrol" folder in "Embed Libraries" phase from "ddoccontrol" target */,
 			);
@@ -216,6 +220,7 @@
 				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				INFOPLIST_FILE = ddoccontrol/Info.plist;
 			};
 			name = Debug;
 		};
@@ -285,7 +290,9 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 274K5CNSU9;
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ddoccontrol/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -301,7 +308,7 @@
 					"$(PROJECT_DIR)",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "birinmisa15-gmail.com.ddoccontrol";
+				PRODUCT_BUNDLE_IDENTIFIER = "birinmisa15-gmail.com";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -322,6 +329,7 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 274K5CNSU9;
 				ENABLE_PREVIEWS = YES;
+				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = x86_64;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -338,7 +346,7 @@
 					"$(PROJECT_DIR)",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "birinmisa15-gmail.com.ddoccontrol";
+				PRODUCT_BUNDLE_IDENTIFIER = "birinmisa15-gmail.com";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;

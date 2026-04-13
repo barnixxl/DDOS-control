@@ -146,8 +146,7 @@ struct EventLogView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Menu {
                         Button {
-                            eventService.events.removeAll()
-                            eventService.saveEvents()
+                            eventService.clearAll()
                         } label: {
                             Label("Очистить все", systemImage: "trash")
                         }
@@ -166,8 +165,7 @@ struct EventLogView: View {
     }
     
     private func deleteEvent(_ event: LogEvent) {
-        eventService.events.removeAll { $0.id == event.id }
-        eventService.saveEvents()
+        eventService.deleteEvent(event.id)
     }
 }
 

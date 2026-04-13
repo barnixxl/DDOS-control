@@ -84,12 +84,7 @@ class NotificationService: ObservableObject {
         UNUserNotificationCenter.current().add(request)
         
         // Log event
-        EventLogService.shared.addEvent(
-            title: title,
-            message: body,
-            siteId: siteId,
-            severity: severity
-        )
+        EventLogService.shared.addEvent(title: title, message: body, siteId: siteId, severity: severity)
     }
     
     func scheduleThresholdNotification(
@@ -149,8 +144,6 @@ class EventLogService: ObservableObject {
     
     @Published var events: [LogEvent] = []
     
-    private let eventsKey = "event_logs"
-    
     private init() {
         loadEvents()
     }
@@ -170,13 +163,8 @@ class EventLogService: ObservableObject {
             severity: severity
         )
         
-        events.insert(event, at: 0)
-        
-        // Keep only last 1000 events
-        if events.count > 1000 {
-            events = Array(events.prefix(1000))
-        }
-        
+        CThreatBridge.appendEvent(event)
+        events = CThreatBridge.fetchEventLog() ?? [event]
         saveEvents()
     }
     
@@ -210,23 +198,30 @@ class EventLogService: ObservableObject {
     }
     
     func clearOldEvents(olderThan days: Int) {
-        let cutoffDate = Calendar.current.date(byAdding: .day, value: -days, to: Date())!
-        events.removeAll { $0.timestamp < cutoffDate }
+        CThreatBridge.clearOldEventLog(days: days)
+        events = CThreatBridge.fetchEventLog() ?? []
         saveEvents()
     }
-    
+
+    func deleteEvent(_ id: UUID) {
+        CThreatBridge.deleteEvent(id: id)
+        events = CThreatBridge.fetchEventLog() ?? []
+    }
+
+    func clearAll() {
+        CThreatBridge.clearEventLog()
+        events = []
+    }
+
     func saveEvents() {
-        if let encoded = try? JSONEncoder().encode(events) {
-            UserDefaults.standard.set(encoded, forKey: eventsKey)
+        // Event storage moved to C# bridge.
+        if let latest = CThreatBridge.fetchEventLog() {
+            events = latest
         }
     }
-    
+
     private func loadEvents() {
-        guard let data = UserDefaults.standard.data(forKey: eventsKey),
-              let decoded = try? JSONDecoder().decode([LogEvent].self, from: data) else {
-            return
-        }
-        events = decoded
+        events = CThreatBridge.fetchEventLog() ?? []
     }
 }
 
@@ -246,12 +241,8 @@ class MetricsHistoryService: ObservableObject {
     static let shared = MetricsHistoryService()
     
     @Published var history: [SiteMetricsHistory] = []
-    
-    private let historyKey = "metrics_history"
-    private let maxDataPoints = 288 // 24 hours with 5-minute intervals
-    
+
     private init() {
-        loadHistory()
     }
     
     func addMetric(
@@ -263,82 +254,49 @@ class MetricsHistoryService: ObservableObject {
         load1: Double?,
         connections: Int?
     ) {
-        let point = MetricDataPoint(
-            timestamp: Date(),
-            cpu: cpu,
-            memory: memory,
+        let snapshot = SiteMetricsSnapshot(
+            siteName: "",
+            cpuUsage: cpu,
+            memoryUsed: memory,
+            memoryTotal: 100,
+            swapUsed: nil,
+            swapTotal: nil,
+            load1: load1,
+            load5: nil,
+            load15: nil,
             networkIn: networkIn,
             networkOut: networkOut,
-            load1: load1,
-            connections: connections
+            clientsCount: connections,
+            apiRequests: nil,
+            tcpConnections: nil,
+            udpConnections: nil,
+            ipv4In: nil,
+            ipv4Out: nil,
+            diskRead: nil,
+            diskWrite: nil,
+            uptimeSeconds: nil,
+            interrupts: nil,
+            softirqs: nil
         )
-        
-        if let index = history.firstIndex(where: { $0.siteId == siteId }) {
-            history[index].dataPoints.append(point)
-            
-            // Keep only last N data points
-            if history[index].dataPoints.count > maxDataPoints {
-                history[index].dataPoints.removeFirst(
-                    history[index].dataPoints.count - maxDataPoints
-                )
-            }
-        } else {
-            let newHistory = SiteMetricsHistory(
-                siteId: siteId,
-                dataPoints: [point]
-            )
-            history.append(newHistory)
-        }
-        
-        saveHistory()
+        CThreatBridge.appendMetricPoint(siteId: siteId, snapshot: snapshot)
     }
-    
+
     func getHistory(for siteId: UUID, timeRange: TimeRange = .day) -> [MetricDataPoint] {
-        guard let siteHistory = history.first(where: { $0.siteId == siteId }) else {
-            return []
-        }
-        
-        let cutoffDate: Date
-        switch timeRange {
-        case .hour:
-            cutoffDate = Calendar.current.date(byAdding: .hour, value: -1, to: Date())!
-        case .day:
-            cutoffDate = Calendar.current.date(byAdding: .day, value: -1, to: Date())!
-        case .week:
-            cutoffDate = Calendar.current.date(byAdding: .day, value: -7, to: Date())!
-        }
-        
-        return siteHistory.dataPoints.filter { $0.timestamp >= cutoffDate }
+        CThreatBridge.fetchMetricHistory(siteId: siteId, range: timeRange.bridgeRange) ?? []
     }
-    
+
     func getAverageMetrics(for siteId: UUID, timeRange: TimeRange = .day) -> MetricAverages {
-        let data = getHistory(for: siteId, timeRange: timeRange)
-        
-        return MetricAverages(
-            avgCpu: data.compactMap { $0.cpu }.average(),
-            avgMemory: data.compactMap { $0.memory }.average(),
-            avgNetworkIn: data.compactMap { $0.networkIn }.average(),
-            avgNetworkOut: data.compactMap { $0.networkOut }.average(),
-            avgLoad: data.compactMap { $0.load1 }.average(),
-            maxCpu: data.compactMap { $0.cpu }.max() ?? 0,
-            maxMemory: data.compactMap { $0.memory }.max() ?? 0,
-            minCpu: data.compactMap { $0.cpu }.min() ?? 0,
-            minMemory: data.compactMap { $0.memory }.min() ?? 0
+        CThreatBridge.fetchMetricAverages(siteId: siteId, range: timeRange.bridgeRange) ?? MetricAverages(
+            avgCpu: 0,
+            avgMemory: 0,
+            avgNetworkIn: 0,
+            avgNetworkOut: 0,
+            avgLoad: 0,
+            maxCpu: 0,
+            maxMemory: 0,
+            minCpu: 0,
+            minMemory: 0
         )
-    }
-    
-    private func saveHistory() {
-        if let encoded = try? JSONEncoder().encode(history) {
-            UserDefaults.standard.set(encoded, forKey: historyKey)
-        }
-    }
-    
-    private func loadHistory() {
-        guard let data = UserDefaults.standard.data(forKey: historyKey),
-              let decoded = try? JSONDecoder().decode([SiteMetricsHistory].self, from: data) else {
-            return
-        }
-        history = decoded
     }
 }
 
@@ -357,7 +315,7 @@ struct MetricDataPoint: Codable {
     let connections: Int?
 }
 
-struct MetricAverages {
+struct MetricAverages: Codable {
     let avgCpu: Double
     let avgMemory: Double
     let avgNetworkIn: Double
@@ -379,6 +337,14 @@ enum TimeRange: String, CaseIterable {
         case .hour: return 3600
         case .day: return 86400
         case .week: return 604800
+        }
+    }
+
+    var bridgeRange: String {
+        switch self {
+        case .hour: return "hour"
+        case .day: return "day"
+        case .week: return "week"
         }
     }
 }

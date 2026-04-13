@@ -10,7 +10,7 @@
         "projectUniqueName": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Contracts/ThreatAnalysis.Contracts.csproj",
         "projectName": "ThreatAnalysis.Contracts",
         "projectPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Contracts/ThreatAnalysis.Contracts.csproj",
-        "packagesPath": "/Users/misa/.nuget/packages/",
+        "packagesPath": "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget",
         "outputPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Contracts/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
@@ -70,6 +70,11 @@
           },
           "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.304/PortableRuntimeIdentifierGraph.json"
         }
+      },
+      "runtimes": {
+        "ios-arm64": {
+          "#import": []
+        }
       }
     },
     "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj": {
@@ -78,7 +83,7 @@
         "projectUniqueName": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
         "projectName": "ThreatAnalysis.Core",
         "projectPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
-        "packagesPath": "/Users/misa/.nuget/packages/",
+        "packagesPath": "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget",
         "outputPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/",
         "projectStyle": "PackageReference",
         "configFilePaths": [
@@ -141,6 +146,11 @@
             }
           },
           "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.304/PortableRuntimeIdentifierGraph.json"
+        }
+      },
+      "runtimes": {
+        "ios-arm64": {
+          "#import": []
         }
       }
     }

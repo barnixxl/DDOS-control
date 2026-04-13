@@ -1,6 +1,5 @@
 using System;
 using System.Net.Http;
-using System.Text.Json;
 using System.Threading.Tasks;
 using ThreatAnalysis.Contracts;
 
@@ -16,11 +15,6 @@ namespace ThreatAnalysis.Core
     public class SiteMetricsService : ISiteMetricsService
     {
         private readonly HttpClient _httpClient = new();
-        private static readonly JsonSerializerOptions JsonOptions = new()
-        {
-            PropertyNameCaseInsensitive = true
-        };
-
         public async Task<SiteMetricsDto?> GetMetricsAsync(string metricsUrl)
         {
             try
@@ -28,7 +22,7 @@ namespace ThreatAnalysis.Core
                 var response = await _httpClient.GetAsync(metricsUrl);
                 response.EnsureSuccessStatusCode();
                 var json = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<SiteMetricsDto>(json, JsonOptions);
+                return System.Text.Json.JsonSerializer.Deserialize(json, CoreJsonContext.Default.SiteMetricsDto);
             }
             catch (Exception ex)
             {
@@ -44,7 +38,7 @@ namespace ThreatAnalysis.Core
                 var response = await _httpClient.GetAsync(healthUrl);
                 response.EnsureSuccessStatusCode();
                 var json = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<HealthStatusDto>(json, JsonOptions);
+                return System.Text.Json.JsonSerializer.Deserialize(json, CoreJsonContext.Default.HealthStatusDto);
             }
             catch (Exception ex)
             {
@@ -60,7 +54,7 @@ namespace ThreatAnalysis.Core
                 var response = await _httpClient.GetAsync(threatsUrl);
                 response.EnsureSuccessStatusCode();
                 var json = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<ThreatLogDto>(json, JsonOptions);
+                return System.Text.Json.JsonSerializer.Deserialize(json, CoreJsonContext.Default.ThreatLogDto);
             }
             catch (Exception ex)
             {

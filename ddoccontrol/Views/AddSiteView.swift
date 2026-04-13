@@ -5,6 +5,7 @@ import Combine
 struct AddSiteView: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject var configStore = SiteConfigStore.shared
+    @StateObject private var viewModel = AddSiteViewModel()
     
     @State private var name: String = ""
     @State private var serverIP: String = ""
@@ -32,8 +33,6 @@ struct AddSiteView: View {
     
     @State private var monitorInterval: String = "5000"
     
-    @State private var isConnecting: Bool = false
-    @State private var connectionResult: ConnectionResult?
     @State private var showAdvanced: Bool = false
     @State private var showThresholds: Bool = false
     
@@ -275,63 +274,10 @@ struct AddSiteView: View {
     }
     
     private func testConnection() {
-        isConnecting = true
-        connectionResult = nil
-        
         let config = buildConfiguration()
-        
-        Task {
-            let endpoint = config.infoEndpoint
-            
-            do {
-                guard let url = URL(string: endpoint) else {
-                    await MainActor.run {
-                        connectionResult = .failure("Неверный URL")
-                        isConnecting = false
-                    }
-                    return
-                }
-                
-                var request = URLRequest(url: url)
-                request.timeoutInterval = 20
-                request.httpMethod = "GET"
-                
-                if !apiKey.isEmpty {
-                    request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-                }
-                
-                let (data, response) = try await URLSession.shared.data(for: request)
-                
-                if let httpResponse = response as? HTTPURLResponse {
-                    if httpResponse.statusCode == 200 {
-                        if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                           let version = json["version"] as? String {
-                            await MainActor.run {
-                                connectionResult = .success("Подключено! Netdata \(version)")
-                                saveConfiguration()
-                                isConnecting = false
-                            }
-                            return
-                        }
-                        await MainActor.run {
-                            connectionResult = .success("Подключение успешно!")
-                            saveConfiguration()
-                            isConnecting = false
-                        }
-                        return
-                    }
-                    await MainActor.run {
-                        connectionResult = .failure("Статус: \(httpResponse.statusCode)")
-                        isConnecting = false
-                    }
-                    return
-                }
-            } catch {
-                await MainActor.run {
-                    connectionResult = .failure("Ошибка: \(error.localizedDescription)")
-                    isConnecting = false
-                }
-                return
+        viewModel.validateAndSave(config: config) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                dismiss()
             }
         }
     }
@@ -380,9 +326,15 @@ struct AddSiteView: View {
             configStore.addConfiguration(config)
         }
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            dismiss()
-        }
+    }
+
+    private var isConnecting: Bool {
+        viewModel.isConnecting
+    }
+
+    private var connectionResult: ConnectionResult? {
+        guard let result = viewModel.connectionResult else { return nil }
+        return result.isValid ? .success(result.message) : .failure(result.message)
     }
 }
 
@@ -399,6 +351,29 @@ struct ThresholdRow: View {
                 .keyboardType(.numberPad)
                 .frame(width: 80)
                 .multilineTextAlignment(.trailing)
+        }
+    }
+}
+
+@available(iOS 15.0, *)
+final class AddSiteViewModel: ObservableObject {
+    @Published private(set) var isConnecting = false
+    @Published private(set) var connectionResult: ValidationResult?
+
+    @MainActor
+    func validateAndSave(config: SiteConfiguration, onSuccess: @escaping () -> Void) {
+        isConnecting = true
+        connectionResult = nil
+
+        Task {
+            let result = CThreatBridge.validateSiteConfig(config)
+            await MainActor.run {
+                self.connectionResult = result ?? ValidationResult(isValid: false, message: "Не удалось проверить подключение через C# bridge")
+                self.isConnecting = false
+                if self.connectionResult?.isValid == true {
+                    onSuccess()
+                }
+            }
         }
     }
 }

@@ -23,6 +23,7 @@
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAnalysis.Core.AssemblyInfoInputs.cache
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAnalysis.Core.AssemblyInfo.cs
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAnalysis.Core.csproj.CoreCompileInputs.cache
+/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAnalysis.Core.sourcelink.json
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAn.64A9B6FD.Up2Date
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/ThreatAnalysis.Core.dll
 /Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/Release/net9.0/refint/ThreatAnalysis.Core.dll

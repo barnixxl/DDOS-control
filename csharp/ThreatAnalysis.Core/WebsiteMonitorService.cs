@@ -1,5 +1,6 @@
 using System;
 using System.Net.Http;
+using System.Net;
 using System.Diagnostics;
 using System.Threading.Tasks;
 using ThreatAnalysis.Contracts;
@@ -13,7 +14,19 @@ namespace ThreatAnalysis.Core
 
     public class WebsiteMonitorService : IWebsiteMonitorService
     {
-        private readonly HttpClient _httpClient = new HttpClient();
+        private readonly HttpClient _httpClient;
+
+        public WebsiteMonitorService()
+        {
+            var handler = new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
+            };
+            _httpClient = new HttpClient(handler)
+            {
+                Timeout = TimeSpan.FromSeconds(10)
+            };
+        }
 
         public async Task<WebsiteStatusDto> CheckWebsiteAsync(string url)
         {

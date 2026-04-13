@@ -3,4 +3,15 @@ _ping
 _check_website
 _get_latest_threat_events
 _get_site_dashboard
+_get_site_metrics_snapshot
+_evaluate_thresholds
+_append_metric_point
+_get_metric_history
+_get_metric_averages
+_validate_site_config
+_append_event_log
+_get_event_log
+_delete_event_log
+_clear_event_log
+_clear_old_event_log
 _free_native_string
