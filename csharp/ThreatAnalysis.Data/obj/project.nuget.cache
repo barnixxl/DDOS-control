@@ -1,16 +1,16 @@
 {
   "version": 2,
-  "dgSpecHash": "JQlfFWJyaxo=",
+  "dgSpecHash": "WmrU94q7/a0=",
   "success": true,
   "projectFilePath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Data/ThreatAnalysis.Data.csproj",
   "expectedPackageFiles": [
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.data.sqlite/9.0.0/microsoft.data.sqlite.9.0.0.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.data.sqlite.core/9.0.0/microsoft.data.sqlite.core.9.0.0.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.bundle_e_sqlite3/2.1.10/sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.core/2.1.10/sqlitepclraw.core.2.1.10.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.lib.e_sqlite3/2.1.10/sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/sqlitepclraw.provider.e_sqlite3/2.1.10/sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/system.memory/4.5.3/system.memory.4.5.3.nupkg.sha512"
+    "/Users/misa/.nuget/packages/microsoft.data.sqlite/9.0.0/microsoft.data.sqlite.9.0.0.nupkg.sha512",
+    "/Users/misa/.nuget/packages/microsoft.data.sqlite.core/9.0.0/microsoft.data.sqlite.core.9.0.0.nupkg.sha512",
+    "/Users/misa/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/2.1.10/sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg.sha512",
+    "/Users/misa/.nuget/packages/sqlitepclraw.core/2.1.10/sqlitepclraw.core.2.1.10.nupkg.sha512",
+    "/Users/misa/.nuget/packages/sqlitepclraw.lib.e_sqlite3/2.1.10/sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg.sha512",
+    "/Users/misa/.nuget/packages/sqlitepclraw.provider.e_sqlite3/2.1.10/sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
+    "/Users/misa/.nuget/packages/system.memory/4.5.3/system.memory.4.5.3.nupkg.sha512"
   ],
   "logs": []
 }

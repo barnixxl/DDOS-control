@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ThreatAnalysis.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6002eebbdedcddaac6055ab11c72836d163eb4a6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1265ced4841a57d04a4f728c42fd0e616627a841")]
 [assembly: System.Reflection.AssemblyProductAttribute("ThreatAnalysis.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ThreatAnalysis.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

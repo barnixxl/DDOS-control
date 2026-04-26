@@ -18,24 +18,6 @@
           "bin/placeholder/ThreatAnalysis.Contracts.dll": {}
         }
       }
-    },
-    "net9.0/ios-arm64": {
-      "Microsoft.NET.ILLink.Tasks/9.0.8": {
-        "type": "package",
-        "build": {
-          "build/Microsoft.NET.ILLink.Tasks.props": {}
-        }
-      },
-      "ThreatAnalysis.Contracts/1.0.0": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v9.0",
-        "compile": {
-          "bin/placeholder/ThreatAnalysis.Contracts.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/ThreatAnalysis.Contracts.dll": {}
-        }
-      }
     }
   },
   "libraries": {
@@ -103,7 +85,7 @@
     ]
   },
   "packageFolders": {
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget": {}
+    "/Users/misa/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
@@ -111,7 +93,7 @@
       "projectUniqueName": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
       "projectName": "ThreatAnalysis.Core",
       "projectPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
-      "packagesPath": "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget",
+      "packagesPath": "/Users/misa/.nuget/packages/",
       "outputPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
@@ -174,11 +156,6 @@
           }
         },
         "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.304/PortableRuntimeIdentifierGraph.json"
-      }
-    },
-    "runtimes": {
-      "ios-arm64": {
-        "#import": []
       }
     }
   }

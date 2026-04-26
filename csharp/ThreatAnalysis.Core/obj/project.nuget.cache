@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "oJPTscksXmM=",
+  "dgSpecHash": "vL4vv3bAFQ4=",
   "success": true,
   "projectFilePath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Core/ThreatAnalysis.Core.csproj",
   "expectedPackageFiles": [
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget/microsoft.net.illink.tasks/9.0.8/microsoft.net.illink.tasks.9.0.8.nupkg.sha512"
+    "/Users/misa/.nuget/packages/microsoft.net.illink.tasks/9.0.8/microsoft.net.illink.tasks.9.0.8.nupkg.sha512"
   ],
   "logs": []
 }

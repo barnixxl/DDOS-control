@@ -8,7 +8,7 @@
     "net9.0": []
   },
   "packageFolders": {
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget": {}
+    "/Users/misa/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
@@ -16,7 +16,7 @@
       "projectUniqueName": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/ThreatAnalysis.Collectors.csproj",
       "projectName": "ThreatAnalysis.Collectors",
       "projectPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/ThreatAnalysis.Collectors.csproj",
-      "packagesPath": "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget",
+      "packagesPath": "/Users/misa/.nuget/packages/",
       "outputPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Collectors/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [

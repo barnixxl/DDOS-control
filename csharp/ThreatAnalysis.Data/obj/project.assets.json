@@ -199,119 +199,6 @@
           "bin/placeholder/ThreatAnalysis.Core.dll": {}
         }
       }
-    },
-    "net9.0/ios-arm64": {
-      "Microsoft.Data.Sqlite/9.0.0": {
-        "type": "package",
-        "dependencies": {
-          "Microsoft.Data.Sqlite.Core": "9.0.0",
-          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.10",
-          "SQLitePCLRaw.core": "2.1.10"
-        },
-        "compile": {
-          "lib/netstandard2.0/_._": {}
-        },
-        "runtime": {
-          "lib/netstandard2.0/_._": {}
-        }
-      },
-      "Microsoft.Data.Sqlite.Core/9.0.0": {
-        "type": "package",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.10"
-        },
-        "compile": {
-          "lib/net8.0/Microsoft.Data.Sqlite.dll": {
-            "related": ".xml"
-          }
-        },
-        "runtime": {
-          "lib/net8.0/Microsoft.Data.Sqlite.dll": {
-            "related": ".xml"
-          }
-        }
-      },
-      "SQLitePCLRaw.bundle_e_sqlite3/2.1.10": {
-        "type": "package",
-        "dependencies": {
-          "SQLitePCLRaw.lib.e_sqlite3": "2.1.10",
-          "SQLitePCLRaw.provider.e_sqlite3": "2.1.10"
-        },
-        "compile": {
-          "lib/netstandard2.0/SQLitePCLRaw.batteries_v2.dll": {}
-        },
-        "runtime": {
-          "lib/netstandard2.0/SQLitePCLRaw.batteries_v2.dll": {}
-        }
-      },
-      "SQLitePCLRaw.core/2.1.10": {
-        "type": "package",
-        "dependencies": {
-          "System.Memory": "4.5.3"
-        },
-        "compile": {
-          "lib/netstandard2.0/SQLitePCLRaw.core.dll": {}
-        },
-        "runtime": {
-          "lib/netstandard2.0/SQLitePCLRaw.core.dll": {}
-        }
-      },
-      "SQLitePCLRaw.lib.e_sqlite3/2.1.10": {
-        "type": "package",
-        "compile": {
-          "lib/netstandard2.0/_._": {}
-        },
-        "runtime": {
-          "lib/netstandard2.0/_._": {}
-        },
-        "build": {
-          "buildTransitive/net9.0/SQLitePCLRaw.lib.e_sqlite3.targets": {}
-        }
-      },
-      "SQLitePCLRaw.provider.e_sqlite3/2.1.10": {
-        "type": "package",
-        "dependencies": {
-          "SQLitePCLRaw.core": "2.1.10"
-        },
-        "compile": {
-          "lib/net6.0/SQLitePCLRaw.provider.e_sqlite3.dll": {}
-        },
-        "runtime": {
-          "lib/net6.0/SQLitePCLRaw.provider.e_sqlite3.dll": {}
-        }
-      },
-      "System.Memory/4.5.3": {
-        "type": "package",
-        "compile": {
-          "ref/netcoreapp2.1/_._": {}
-        },
-        "runtime": {
-          "lib/netcoreapp2.1/_._": {}
-        }
-      },
-      "ThreatAnalysis.Contracts/1.0.0": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v9.0",
-        "compile": {
-          "bin/placeholder/ThreatAnalysis.Contracts.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/ThreatAnalysis.Contracts.dll": {}
-        }
-      },
-      "ThreatAnalysis.Core/1.0.0": {
-        "type": "project",
-        "framework": ".NETCoreApp,Version=v9.0",
-        "dependencies": {
-          "ThreatAnalysis.Contracts": "1.0.0"
-        },
-        "compile": {
-          "bin/placeholder/ThreatAnalysis.Core.dll": {}
-        },
-        "runtime": {
-          "bin/placeholder/ThreatAnalysis.Core.dll": {}
-        }
-      }
     }
   },
   "libraries": {
@@ -479,7 +366,7 @@
     ]
   },
   "packageFolders": {
-    "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget": {}
+    "/Users/misa/.nuget/packages/": {}
   },
   "project": {
     "version": "1.0.0",
@@ -487,7 +374,7 @@
       "projectUniqueName": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Data/ThreatAnalysis.Data.csproj",
       "projectName": "ThreatAnalysis.Data",
       "projectPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Data/ThreatAnalysis.Data.csproj",
-      "packagesPath": "/var/folders/yx/qxgr0tp110z7k7kvsqnqd1s80000gn/T/cursor-sandbox-cache/1b4b2557b63f96195fed2e5dbb0f3d69/nuget",
+      "packagesPath": "/Users/misa/.nuget/packages/",
       "outputPath": "/Users/misa/Desktop/ddoccontrolIphone/csharp/ThreatAnalysis.Data/obj/",
       "projectStyle": "PackageReference",
       "configFilePaths": [
@@ -548,11 +435,6 @@
           }
         },
         "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/9.0.304/PortableRuntimeIdentifierGraph.json"
-      }
-    },
-    "runtimes": {
-      "ios-arm64": {
-        "#import": []
       }
     }
   }
